@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="changelog_1_11">
+        <item>افزودن صندوق بازیافت: پیام‌های حذف‌شده تا ۱۰ دقیقه قابل بازیابی هستند و بعد از آن خودکار پاک می‌شوند</item>
+        <item>دکمه «همین الان پاک کن» در فهرست صندوق بازیافت</item>
+        <item>تغییر مکان نمایش منوی سه‌خط به سمت چپ‌ترین قسمت برنامه</item>
+        <item>افزودن گزینه «حذف همه پیام‌ها» به منوی برنامه</item>
+    </string-array>
+
+    <string-array name="changelog_1_10">
+        <item>با لمس عدد خط‌دار، همان عدد انتخاب می‌شود و کپی با منوی خود اندروید انجام می‌شود</item>
+        <item>حذف منوی کپی سفارشی و نماد ⮺</item>
+    </string-array>
+
+    <string-array name="changelog_1_9">
+        <item>خط زیر عددها فقط برای عددهای بیشتر از چهار رقم نمایش داده می‌شود</item>
+        <item>منوی کپی روی خود عدد باز می‌شود</item>
+        <item>افزودن نماد ⮺ به منوی کپی</item>
+    </string-array>
+
+    <string-array name="changelog_1_8">
+        <item>نمایش تغییرات نسخه جدید در اولین باز شدن برنامه پس از نصب آپدیت</item>
+        <item>افزودن منوی سه‌خط و صفحه «درباره نرم‌افزار» با گزارش تغییرات هر نسخه</item>
+    </string-array>
+
+    <string-array name="changelog_1_7">
+        <item>امکان انتخاب بخشی از متن پیام در حباب محتوا</item>
+        <item>خط زیر عددها و کپی عدد با یک کلیک از روی متن پیام</item>
+    </string-array>
+
+    <string-array name="changelog_1_6">
+        <item>جدا شدن تاریخ و شماره فرستنده در حباب محتوا</item>
+        <item>نمایش تاریخ به شکل عددی و از چپ به راست: سال، ماه، روز، ساعت، دقیقه، ثانیه</item>
+    </string-array>
+
+    <string-array name="changelog_1_5">
+        <item>با کلیک روی اعلان پیام جدید، برنامه باز می‌شود و حباب محتوای کامل پیام نمایش داده می‌شود</item>
+        <item>نمایش پیام «پیام پیدا نشد» وقتی پیام حذف شده باشد</item>
+    </string-array>
+
+    <string-array name="changelog_1_4">
+        <item>نمایش متن پیام جدید در اعلان</item>
+    </string-array>
+
+    <string-array name="changelog_1_3">
+        <item>افزودن دکمه حذف در حباب محتوای پیام، در کنار دکمه انصراف</item>
+    </string-array>
+
+    <string-array name="changelog_1_2">
+        <item>بهبود پایداری حذف و بازگردانی پیام</item>
+        <item>اصلاح نمایش وضعیت پیام‌ها پس از حذف</item>
+    </string-array>
+
+    <string-array name="changelog_1_1">
+        <item>اصلاح حذف واقعی پیام از صندوق ورودی</item>
+        <item>مدیریت پیام‌های خوانده‌شده و حذف‌شده</item>
+        <item>لغو اعلان‌های قدیمی پس از حذف پیام</item>
+    </string-array>
+
+    <string-array name="changelog_1_0">
+        <item>نسخه اولیه</item>
+        <item>نمایش فهرست پیام‌ها فقط با شماره فرستنده</item>
+        <item>حذف سریع پیام از فهرست، با امکان بازگردانی</item>
+        <item>دکمه حذف روی اعلان پیامک جدید</item>
+    </string-array>
+</resources>

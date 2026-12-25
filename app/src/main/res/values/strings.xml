@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">پیام‌پاک</string>
+    <string name="inbox_title">پیام‌ها</string>
+
+    <string name="summary_empty">صندوق ورودی خالی است</string>
+    <string name="summary_all_read">همه پیام‌ها خوانده شده‌اند • %1$s پیام</string>
+    <string name="summary_unread">%1$s خوانده‌نشده • %2$s پیام</string>
+
+    <string name="filter_all">همه %1$s</string>
+    <string name="filter_unread">خوانده‌نشده %1$s</string>
+
+    <string name="empty_title">پیامکی نیست</string>
+    <string name="empty_body">پیامک‌های جدید اینجا نمایش داده می‌شوند.</string>
+    <string name="empty_unread_title">پیام خوانده‌نشده‌ای نیست</string>
+    <string name="empty_unread_body">همه پیام‌ها را خوانده‌اید.</string>
+
+    <string name="badge_new">جدید</string>
+    <string name="unknown_sender">ناشناس</string>
+    <string name="mark_read">خوانده شد</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">انصراف</string>
+    <string name="undo">بازگردانی</string>
+    <string name="cleanup">حذف پیام‌های خوانده‌شده</string>
+
+    <string name="today_time">امروز، %1$s</string>
+    <string name="yesterday_time">دیروز، %1$s</string>
+
+    <string name="setup_label">راه‌اندازی</string>
+    <string name="setup_progress">مرحله %1$s از %2$s</string>
+    <string name="setup_default_title">پیام‌رسان پیش‌فرض شوید</string>
+    <string name="setup_default_body">اندروید اجازه حذف پیامک را فقط به پیام‌رسان پیش‌فرض می‌دهد. پیام‌پاک را انتخاب کنید.</string>
+    <string name="setup_default_button">انتخاب پیام‌رسان پیش‌فرض</string>
+    <string name="setup_sms_title">اجازه دسترسی به پیامک‌ها</string>
+    <string name="setup_sms_body">برای نمایش فرستنده و حذف پیامک، به خواندن و دریافت پیامک نیاز است. متن پیام‌ها در فهرست نمایش داده نمی‌شود.</string>
+    <string name="setup_sms_button">دادن اجازه پیامک</string>
+    <string name="setup_notif_title">اجازه نمایش اعلان</string>
+    <string name="setup_notif_body">برای دکمه حذف روی اعلان پیامک‌های جدید، اجازه اعلان لازم است.</string>
+    <string name="setup_notif_button">دادن اجازه اعلان</string>
+
+    <string name="snack_deleted">پیام %1$s به صندوق بازیافت رفت</string>
+    <string name="snack_restored">پیام بازگردانی شد</string>
+    <string name="error_not_default">برای حذف پیامک، پیام‌پاک باید پیام‌رسان پیش‌فرض باشد.</string>
+    <string name="error_delete">حذف پیام ممکن نشد.</string>
+    <string name="error_mark_read">خوانده‌شدن پیام ممکن نشد.</string>
+    <string name="error_message_not_found">این پیام پیدا نشد.</string>
+    <string name="error_restore">بازگردانی پیام ممکن نشد.</string>
+
+    <string name="cleanup_title">حذف پیام‌های خوانده‌شده؟</string>
+    <string name="cleanup_message">%1$s پیام خوانده‌شده به صندوق بازیافت منتقل می‌شود و بعد از ۱۰ دقیقه برای همیشه پاک می‌شود.</string>
+    <string name="cleanup_done">%1$s پیام حذف شد</string>
+    <string name="cleanup_none">پیام خوانده‌شده‌ای وجود ندارد.</string>
+
+    <string name="menu_recycle_bin">صندوق بازیافت</string>
+    <string name="menu_delete_all">حذف همه پیام‌ها</string>
+    <string name="recycle_title">صندوق بازیافت</string>
+    <string name="recycle_hint">پیام‌های حذف‌شده تا ۱۰ دقیقه اینجا می‌مانند و بعد از آن خودکار پاک می‌شوند.</string>
+    <string name="recycle_empty_title">صندوق بازیافت خالی است</string>
+    <string name="recycle_empty_body">پیام‌های حذف‌شده تا ۱۰ دقیقه در اینجا قابل بازیابی هستند.</string>
+    <string name="recycle_deleted_at">حذف‌شده در %1$s</string>
+    <string name="recycle_remaining">زمان باقی‌مانده: %1$s</string>
+    <string name="recycle_restore">بازیابی</string>
+    <string name="recycle_delete_now">همین الان پاک کن</string>
+    <string name="recycle_delete_now_title">پاک کردن همیشگی؟</string>
+    <string name="recycle_delete_now_message">این پیام برای همیشه پاک می‌شود و دیگر قابل بازیابی نیست.</string>
+    <string name="recycle_restored">پیام بازیابی شد</string>
+    <string name="recycle_removed">پیام برای همیشه پاک شد</string>
+    <string name="recycle_restore_failed">بازیابی پیام ممکن نشد.</string>
+    <string name="recycle_needs_default">برای بازیابی پیام، پیام‌پاک باید پیام‌رسان پیش‌فرض باشد.</string>
+    <string name="delete_all_title">حذف همه پیام‌ها؟</string>
+    <string name="delete_all_message">%1$s پیام به صندوق بازیافت منتقل می‌شود و بعد از ۱۰ دقیقه برای همیشه پاک می‌شود.</string>
+    <string name="delete_all_confirm">حذف همه</string>
+    <string name="delete_all_done">%1$s پیام به صندوق بازیافت منتقل شد</string>
+    <string name="delete_all_none">پیامی برای حذف وجود ندارد.</string>
+
+    <string name="loading_message">در حال بارگذاری…</string>
+    <string name="copy">کپی</string>
+    <string name="menu">منو</string>
+    <string name="back">بازگشت</string>
+    <string name="about_title">درباره نرم‌افزار</string>
+    <string name="about_menu">درباره نرم‌افزار</string>
+    <string name="about_version">نسخه %1$s</string>
+    <string name="about_description">پیام‌پاک برای حذف سریع پیامک‌ها بدون خواندن متن ساخته شده است.</string>
+    <string name="changelog_title">تغییرات نسخه‌ها</string>
+    <string name="changelog_version_header">نسخه %1$s</string>
+    <string name="changelog_update_title">تغییرات نسخه %1$s</string>
+    <string name="changelog_update_title_general">تغییرات جدید</string>
+    <string name="ok">باشه</string>
+
+    <string name="channel_name">پیامک‌های جدید</string>
+    <string name="channel_description">اعلان پیامک‌های جدید با دکمه حذف سریع</string>
+    <string name="notification_text">پیامک جدید</string>
+
+    <string name="compose_title">پیام جدید</string>
+    <string name="recipient">گیرنده</string>
+    <string name="message">متن پیام</string>
+    <string name="send">ارسال</string>
+    <string name="recipient_required">شماره گیرنده را وارد کنید.</string>
+    <string name="message_required">متن پیام را بنویسید.</string>
+    <string name="sending">پیام در حال ارسال است</string>
+    <string name="send_failed">ارسال پیام ممکن نشد.</string>
+    <string name="send_permission_needed">برای ارسال پیامک، اجازه ارسال لازم است.</string>
+</resources>
