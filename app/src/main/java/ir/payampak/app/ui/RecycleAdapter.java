@@ -38,6 +38,8 @@ public class RecycleAdapter extends RecyclerView.Adapter<RecycleAdapter.ViewHold
         void onRestore(RecycleBin.Entry entry);
 
         void onDeleteNow(RecycleBin.Entry entry);
+
+        void onOpen(RecycleBin.Entry entry);
     }
 
     private final Listener listener;
@@ -83,6 +85,7 @@ public class RecycleAdapter extends RecyclerView.Adapter<RecycleAdapter.ViewHold
 
         holder.restore.setOnClickListener(v -> listener.onRestore(entry));
         holder.deleteNow.setOnClickListener(v -> listener.onDeleteNow(entry));
+        holder.itemView.setOnClickListener(v -> listener.onOpen(entry));
     }
 
     @Override

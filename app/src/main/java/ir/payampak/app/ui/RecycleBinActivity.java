@@ -5,6 +5,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Telephony;
 import android.util.Log;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,7 +28,9 @@ import java.util.concurrent.ExecutorService;
 import ir.payampak.app.PayamPakApp;
 import ir.payampak.app.R;
 import ir.payampak.app.data.RecycleBin;
+import ir.payampak.app.ui.CopyableNumberTextView;
 import ir.payampak.app.data.SmsRepository;
+import ir.payampak.app.util.Formatters;
 
 /** Lists deleted SMS for ten minutes with restore and permanent delete. */
 public class RecycleBinActivity extends AppCompatActivity {
@@ -84,6 +88,11 @@ public class RecycleBinActivity extends AppCompatActivity {
             @Override
             public void onDeleteNow(RecycleBin.Entry entry) {
                 confirmDeleteNow(entry);
+            }
+
+            @Override
+            public void onOpen(RecycleBin.Entry entry) {
+                openMessage(entry);
             }
         });
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -199,6 +208,24 @@ public class RecycleBinActivity extends AppCompatActivity {
                 refresh();
             });
         });
+    }
+
+    private void openMessage(RecycleBin.Entry entry) {
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_message, null);
+        android.widget.TextView senderView = content.findViewById(R.id.dialogSender);
+        android.widget.TextView dateView = content.findViewById(R.id.dialogDate);
+        CopyableNumberTextView bodyView = content.findViewById(R.id.dialogBody);
+        String address = entry.sms.address;
+        senderView.setText(TextUtils.isEmpty(address)
+                ? getString(R.string.unknown_sender)
+                : Formatters.phone(address));
+        dateView.setText(Formatters.numericDateTime(entry.sms.date));
+        bodyView.setMessageText(TextUtils.isEmpty(entry.sms.body) ? "-" : entry.sms.body);
+        new MaterialAlertDialogBuilder(this)
+                .setView(content)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.recycle_restore, (dialog, which) -> restore(entry))
+                .show();
     }
 
     private void showSnack(String message) {
