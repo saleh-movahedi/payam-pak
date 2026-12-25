@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changelog_1_13">
+        <item>افزودن اموجی مرتبط به سه گزینه منوی برنامه: صندوق بازیافت، حذف همه پیام‌ها و درباره نرم‌افزار</item>
+    </string-array>
+
+    <string-array name="changelog_1_12">
+        <item>نمایش محتوای پیام در صندوق بازیافت با یک لمس، بدون نیاز به بازیابی</item>
+    </string-array>
+
     <string-array name="changelog_1_11">
         <item>افزودن صندوق بازیافت: پیام‌های حذف‌شده تا ۱۰ دقیقه قابل بازیابی هستند و بعد از آن خودکار پاک می‌شوند</item>
         <item>دکمه «همین الان پاک کن» در فهرست صندوق بازیافت</item>
