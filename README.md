@@ -18,7 +18,7 @@ Release build (signed with `keystore/REMOVED_SIGNING_SECRET.jks`; passwords via 
 
 ## download-site
 
-Static download page plus APK files in `download-site/`. Deploy the folder to any static host (Cloudflare Pages, GitHub Pages, etc.). `index.html` points at the latest APK (`PayamPak-1.11.apk`).
+Static download page plus APK files in `download-site/`. Deploy the folder to any static host (Cloudflare Pages, GitHub Pages, etc.). `index.html` points at the latest APK (`PayamPak-1.12.apk`).
 
 ## Notes
 
