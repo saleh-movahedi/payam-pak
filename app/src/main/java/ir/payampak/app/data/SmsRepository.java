@@ -10,6 +10,7 @@ import android.provider.Telephony;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * All reads and writes to the SMS provider. Writes work only while this app
@@ -174,19 +175,19 @@ public final class SmsRepository {
         return resolver.update(updateUri, values, null, null);
     }
 
-    /** Deletes every read inbox SMS and returns the removed messages for the recycle bin. */
-    public List<DeletedSms> deleteAllRead() {
+    /** Deletes every read inbox SMS outside the archive and returns them for the recycle bin. */
+    public List<DeletedSms> deleteAllRead(Set<Long> excludeIds) {
         return deleteMatching(Telephony.Sms.TYPE + " = ? AND " + Telephony.Sms.READ + " = 1",
-                new String[]{String.valueOf(Telephony.Sms.MESSAGE_TYPE_INBOX)});
+                new String[]{String.valueOf(Telephony.Sms.MESSAGE_TYPE_INBOX)}, excludeIds);
     }
 
-    /** Deletes every inbox SMS and returns the removed messages for the recycle bin. */
-    public List<DeletedSms> deleteAllInbox() {
+    /** Deletes every inbox SMS outside the archive and returns them for the recycle bin. */
+    public List<DeletedSms> deleteAllInbox(Set<Long> excludeIds) {
         return deleteMatching(Telephony.Sms.TYPE + " = ?",
-                new String[]{String.valueOf(Telephony.Sms.MESSAGE_TYPE_INBOX)});
+                new String[]{String.valueOf(Telephony.Sms.MESSAGE_TYPE_INBOX)}, excludeIds);
     }
 
-    private List<DeletedSms> deleteMatching(String selection, String[] args) {
+    private List<DeletedSms> deleteMatching(String selection, String[] args, Set<Long> excludeIds) {
         List<Long> ids = new ArrayList<>();
         Cursor cursor = resolver.query(SMS_URI,
                 new String[]{Telephony.Sms._ID}, selection, args, null);
@@ -201,6 +202,9 @@ public final class SmsRepository {
         }
         List<DeletedSms> deleted = new ArrayList<>();
         for (long id : ids) {
+            if (excludeIds != null && excludeIds.contains(id)) {
+                continue;
+            }
             DeletedSms sms = deleteById(id);
             if (sms != null) {
                 deleted.add(sms);

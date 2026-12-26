@@ -103,8 +103,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.ViewHolder> {
         holder.markRead.setVisibility(item.read ? View.GONE : View.VISIBLE);
         holder.avatar.setText(Formatters.initial(display));
 
-        int colorIndex = (item.address.hashCode() & 0x7fffffff) % AVATAR_COLORS.length;
-        holder.avatar.setBackgroundTintList(ColorStateList.valueOf(AVATAR_COLORS[colorIndex]));
+        holder.avatar.setBackgroundTintList(ColorStateList.valueOf(avatarColor(item.address)));
 
         holder.delete.setOnClickListener(v -> listener.onDelete(item));
         holder.markRead.setOnClickListener(v -> listener.onMarkRead(item));
@@ -118,6 +117,18 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.ViewHolder> {
     @Override
     public int getItemCount() {
         return items.size();
+    }
+
+    public SmsItem getItemAt(int position) {
+        if (position < 0 || position >= items.size()) {
+            return null;
+        }
+        return items.get(position);
+    }
+
+    static int avatarColor(String address) {
+        int colorIndex = (address.hashCode() & 0x7fffffff) % AVATAR_COLORS.length;
+        return AVATAR_COLORS[colorIndex];
     }
 
     static final class ViewHolder extends RecyclerView.ViewHolder {

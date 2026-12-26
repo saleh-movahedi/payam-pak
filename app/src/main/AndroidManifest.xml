@@ -39,6 +39,11 @@
             android:label="@string/about_title" />
 
         <activity
+            android:name=".ui.ArchiveActivity"
+            android:exported="false"
+            android:label="@string/archive_title" />
+
+        <activity
             android:name=".ui.RecycleBinActivity"
             android:exported="false"
             android:label="@string/recycle_title" />

@@ -18,12 +18,13 @@ Release build (signed with `keystore/REMOVED_SIGNING_SECRET.jks`; passwords via 
 
 ## download-site
 
-Static download page plus APK files in `download-site/`. Deploy the folder to any static host (Cloudflare Pages, GitHub Pages, etc.). `index.html` points at the latest APK (`PayamPak-1.15.apk`).
+Static download page plus APK files in `download-site/`. Deploy the folder to any static host (Cloudflare Pages, GitHub Pages, etc.). `index.html` points at the latest APK (`PayamPak-1.16.apk`).
 
 ## Version history
 
 Growth of the app across releases:
 
+- **1.16** — کشیدن پیام به راست برای حذف و به چپ برای آرشیو؛ افزودن بخش آرشیو
 - **1.15** — رفع نمایش نشدن آیکون‌های منو در حالت شب
 - **1.14** — جایگزینی اموجی‌های گزینه‌های منو با آیکون‌های خطی ساده در سبک One UI سامسونگ
 - **1.13** — افزودن اموجی مرتبط به سه گزینه منوی برنامه: صندوق بازیافت، حذف همه پیام‌ها و درباره نرم‌افزار

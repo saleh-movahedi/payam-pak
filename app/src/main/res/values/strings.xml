@@ -52,7 +52,15 @@
     <string name="cleanup_none">پیام خوانده‌شده‌ای وجود ندارد.</string>
 
     <string name="menu_recycle_bin">صندوق بازیافت</string>
+    <string name="menu_archive">آرشیو</string>
     <string name="menu_delete_all">حذف همه پیام‌ها</string>
+    <string name="archive_title">آرشیو</string>
+    <string name="archive_hint">پیام‌های آرشیوشده از فهرست اصلی خارج می‌شوند و در حذف گروهی پاک نمی‌شوند.</string>
+    <string name="archive_empty_title">آرشیو خالی است</string>
+    <string name="archive_empty_body">پیام‌هایی که به چپ می‌کشید اینجا نگه داشته می‌شوند.</string>
+    <string name="unarchive">خروج از آرشیو</string>
+    <string name="snack_archived">پیام به آرشیو رفت</string>
+    <string name="snack_unarchived">پیام از آرشیو خارج شد</string>
     <string name="recycle_title">صندوق بازیافت</string>
     <string name="recycle_hint">پیام‌های حذف‌شده تا ۱۰ دقیقه اینجا می‌مانند و بعد از آن خودکار پاک می‌شوند.</string>
     <string name="recycle_empty_title">صندوق بازیافت خالی است</string>

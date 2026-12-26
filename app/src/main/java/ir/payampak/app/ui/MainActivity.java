@@ -15,7 +15,12 @@ import android.provider.Settings;
 import android.provider.Telephony;
 import android.text.TextUtils;
 import android.util.Log;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,6 +37,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -50,6 +56,7 @@ import java.util.concurrent.ExecutorService;
 
 import ir.payampak.app.PayamPakApp;
 import ir.payampak.app.R;
+import ir.payampak.app.data.ArchiveStore;
 import ir.payampak.app.data.DeletedSms;
 import ir.payampak.app.data.RecycleBin;
 import ir.payampak.app.data.SmsItem;
@@ -168,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         smsList.setAdapter(adapter);
+        attachSwipeActions();
 
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             filter = checkedIds.contains(R.id.chipUnread) ? Filter.UNREAD : Filter.ALL;
@@ -192,9 +200,11 @@ public class MainActivity extends AppCompatActivity {
         androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor);
         android.view.MenuItem itemRecycle = menu.getMenu().add(0, 1, 0, R.string.menu_recycle_bin);
         itemRecycle.setIcon(R.drawable.ic_recycle_bin);
-        android.view.MenuItem itemDeleteAll = menu.getMenu().add(0, 2, 1, R.string.menu_delete_all);
+        android.view.MenuItem itemArchive = menu.getMenu().add(0, 2, 1, R.string.menu_archive);
+        itemArchive.setIcon(R.drawable.ic_archive);
+        android.view.MenuItem itemDeleteAll = menu.getMenu().add(0, 3, 2, R.string.menu_delete_all);
         itemDeleteAll.setIcon(R.drawable.ic_delete_all);
-        android.view.MenuItem itemAbout = menu.getMenu().add(0, 3, 2, R.string.about_menu);
+        android.view.MenuItem itemAbout = menu.getMenu().add(0, 4, 3, R.string.about_menu);
         itemAbout.setIcon(R.drawable.ic_about);
         menu.setForceShowIcon(true);
         menu.setOnMenuItemClickListener(item -> {
@@ -204,16 +214,119 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == 2) {
-                confirmDeleteAll();
+                startActivity(new Intent(this, ArchiveActivity.class));
                 return true;
             }
             if (id == 3) {
+                confirmDeleteAll();
+                return true;
+            }
+            if (id == 4) {
                 startActivity(new Intent(this, AboutActivity.class));
                 return true;
             }
             return false;
         });
         menu.show();
+    }
+
+    /** Swipe right deletes a message; swipe left archives it. */
+    private void attachSwipeActions() {
+        final float density = getResources().getDisplayMetrics().density;
+        final float radius = 24f * density;
+        Drawable deleteDrawable = ContextCompat.getDrawable(this, R.drawable.ic_delete);
+        Drawable archiveDrawable = ContextCompat.getDrawable(this, R.drawable.ic_archive);
+        if (deleteDrawable != null) {
+            deleteDrawable = deleteDrawable.mutate();
+            deleteDrawable.setTint(Color.WHITE);
+        }
+        if (archiveDrawable != null) {
+            archiveDrawable = archiveDrawable.mutate();
+            archiveDrawable.setTint(Color.WHITE);
+        }
+        final Drawable deleteIcon = deleteDrawable;
+        final Drawable archiveIcon = archiveDrawable;
+        final int deleteColor = Color.parseColor("#C62828");
+        final int archiveColor = Color.parseColor("#006B56");
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(0,
+                ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder viewHolder,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                SmsItem item = adapter.getItemAt(position);
+                if (item == null) {
+                    return;
+                }
+                adapter.notifyItemChanged(position);
+                if (direction == ItemTouchHelper.RIGHT) {
+                    deleteSms(item);
+                } else if (direction == ItemTouchHelper.LEFT) {
+                    archiveSms(item);
+                }
+            }
+
+            @Override
+            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
+                                    @NonNull RecyclerView.ViewHolder viewHolder,
+                                    float dX, float dY, int actionState,
+                                    boolean isCurrentlyActive) {
+                View itemView = viewHolder.itemView;
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                    int iconSize = (int) (24 * density);
+                    int margin = (int) (20 * density);
+                    int iconTop = itemView.getTop() + (itemView.getHeight() - iconSize) / 2;
+                    if (dX > 0) {
+                        paint.setColor(deleteColor);
+                        c.drawRoundRect(new RectF(itemView.getLeft(), itemView.getTop(),
+                                itemView.getLeft() + dX, itemView.getBottom()),
+                                radius, radius, paint);
+                        if (deleteIcon != null) {
+                            deleteIcon.setBounds(itemView.getLeft() + margin, iconTop,
+                                    itemView.getLeft() + margin + iconSize, iconTop + iconSize);
+                            deleteIcon.draw(c);
+                        }
+                    } else if (dX < 0) {
+                        paint.setColor(archiveColor);
+                        c.drawRoundRect(new RectF(itemView.getRight() + dX, itemView.getTop(),
+                                itemView.getRight(), itemView.getBottom()),
+                                radius, radius, paint);
+                        if (archiveIcon != null) {
+                            int right = itemView.getRight() - margin;
+                            archiveIcon.setBounds(right - iconSize, iconTop,
+                                    right, iconTop + iconSize);
+                            archiveIcon.draw(c);
+                        }
+                    }
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState,
+                        isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(callback).attachToRecyclerView(smsList);
+    }
+
+    private void archiveSms(SmsItem item) {
+        ArchiveStore.archive(this, item.id);
+        allItems.remove(item);
+        updateUi();
+        Snackbar.make(root, getString(R.string.snack_archived), Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> {
+                    ArchiveStore.unarchive(this, item.id);
+                    scheduleReload();
+                })
+                .show();
     }
 
     /** Shows release notes once after the app is installed or updated. */
@@ -521,7 +634,12 @@ public class MainActivity extends AppCompatActivity {
                 }
                 allItems.clear();
                 if (result != null) {
-                    allItems.addAll(result);
+                    Set<Long> archived = ArchiveStore.archivedIds(this);
+                    for (SmsItem item : result) {
+                        if (!archived.contains(item.id)) {
+                            allItems.add(item);
+                        }
+                    }
                 }
                 updateUi();
             });
@@ -865,7 +983,8 @@ public class MainActivity extends AppCompatActivity {
             int count = 0;
             boolean denied = false;
             try {
-                List<DeletedSms> removed = repository.deleteAllRead();
+                List<DeletedSms> removed = repository.deleteAllRead(
+                        ArchiveStore.archivedIds(getApplicationContext()));
                 count = removed.size();
                 if (count > 0) {
                     RecycleBin.addAll(getApplicationContext(), removed);
@@ -925,7 +1044,8 @@ public class MainActivity extends AppCompatActivity {
             int count = 0;
             boolean denied = false;
             try {
-                List<DeletedSms> removed = repository.deleteAllInbox();
+                List<DeletedSms> removed = repository.deleteAllInbox(
+                        ArchiveStore.archivedIds(getApplicationContext()));
                 count = removed.size();
                 if (count > 0) {
                     RecycleBin.addAll(getApplicationContext(), removed);
