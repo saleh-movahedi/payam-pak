@@ -2,6 +2,22 @@ plugins {
     id 'com.android.application'
 }
 
+// Release signing: values come from keystore.properties (gitignored) or env vars. Never commit keys or passwords.
+def signingProps = new Properties()
+def signingPropsFile = rootProject.file('keystore.properties')
+if (signingPropsFile.exists()) {
+    signingPropsFile.withInputStream { signingProps.load(it) }
+}
+def signingValue = { String key, String env ->
+    (signingProps[key] ?: System.getenv(env))?.toString()?.trim()
+}
+def releaseStoreFilePath = signingValue('storeFile', 'PAYAMPAK_STORE_FILE')
+def releaseKeystoreFile = releaseStoreFilePath ? rootProject.file(releaseStoreFilePath) : null
+def releaseStorePassword = signingValue('storePassword', 'PAYAMPAK_STORE_PASSWORD')
+def releaseKeyAlias = signingValue('keyAlias', 'PAYAMPAK_KEY_ALIAS') ?: 'payampak'
+def releaseKeyPassword = signingValue('keyPassword', 'PAYAMPAK_KEY_PASSWORD')
+def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exists() && releaseStorePassword && releaseKeyPassword
+
 android {
     namespace 'ir.payampak.app'
     compileSdk 35
@@ -20,10 +36,12 @@ android {
 
     signingConfigs {
         release {
-            storeFile rootProject.file('keystore/REMOVED_SIGNING_SECRET.jks')
-            storePassword System.getenv('PAYAMPAK_STORE_PASSWORD') ?: 'REMOVED_SIGNING_SECRET'
-            keyAlias System.getenv('PAYAMPAK_KEY_ALIAS') ?: 'payampak'
-            keyPassword System.getenv('PAYAMPAK_KEY_PASSWORD') ?: 'REMOVED_SIGNING_SECRET'
+            if (hasReleaseSigning) {
+                storeFile releaseKeystoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
 
@@ -31,7 +49,8 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.release
+            // Without a local keystore, release builds use debug signing so the project still builds.
+            signingConfig hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

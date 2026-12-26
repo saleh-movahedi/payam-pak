@@ -10,11 +10,22 @@ Requirements: JDK 17, Android SDK (compileSdk 35).
 ./gradlew :app:assembleDebug
 ```
 
-Release build (signed with `keystore/REMOVED_SIGNING_SECRET.jks`; passwords via env vars or defaults):
+Release build:
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
+
+Signing values are read from `keystore.properties` in the project root (gitignored) or from env vars (`PAYAMPAK_STORE_FILE`, `PAYAMPAK_STORE_PASSWORD`, `PAYAMPAK_KEY_ALIAS`, `PAYAMPAK_KEY_PASSWORD`). Create `keystore.properties`:
+
+```properties
+storeFile=keystore/REMOVED_SIGNING_SECRET.jks
+storePassword=your-password
+keyAlias=payampak
+keyPassword=your-password
+```
+
+Without a keystore file and passwords, the release build falls back to debug signing, so anyone can build the project.
 
 ## download-site
 
@@ -44,5 +55,5 @@ Growth of the app across releases:
 
 ## Notes
 
-- Signing keystore (`keystore/`) is gitignored; keep it safe.
+- Signing keystore (`keystore/`) and `keystore.properties` are gitignored; keep them safe and never commit them.
 - `sites.manifest.json` describes the download-site deployment.

@@ -7,5 +7,6 @@ local.properties
 .DS_Store
 /freebuff-sites-build/
 
-# Sensitive: signing keystore
+# Sensitive: signing keystore and its passwords
 keystore/
+keystore.properties
