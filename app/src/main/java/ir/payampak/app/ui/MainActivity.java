@@ -166,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onOpen(SmsItem item) {
-                openMessage(item);
+                openConversation(item);
             }
 
             @Override
@@ -198,7 +198,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void showMainMenu(View anchor) {
         androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor);
-        android.view.MenuItem itemRecycle = menu.getMenu().add(0, 1, 0, R.string.menu_recycle_bin);
+        android.view.MenuItem itemCompose = menu.getMenu().add(0, 5, 0, R.string.compose_title);
+        itemCompose.setIcon(R.drawable.ic_compose);
+        android.view.MenuItem itemRecycle = menu.getMenu().add(0, 1, 1, R.string.menu_recycle_bin);
         itemRecycle.setIcon(R.drawable.ic_recycle_bin);
         android.view.MenuItem itemArchive = menu.getMenu().add(0, 2, 1, R.string.menu_archive);
         itemArchive.setIcon(R.drawable.ic_archive);
@@ -223,6 +225,10 @@ public class MainActivity extends AppCompatActivity {
             }
             if (id == 4) {
                 startActivity(new Intent(this, AboutActivity.class));
+                return true;
+            }
+            if (id == 5) {
+                startActivity(new Intent(this, ComposeActivity.class));
                 return true;
             }
             return false;
@@ -855,21 +861,15 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void openMessage(SmsItem item) {
+    private void openConversation(SmsItem item) {
         if (!hasReadPermission()) {
             refreshSetupCard();
             showSnack(getString(R.string.setup_sms_title));
             return;
         }
-        executor.execute(() -> {
-            String body = repository.getBody(item.id);
-            mainHandler.post(() -> {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                showMessageDialog(item, body);
-            });
-        });
+        Intent intent = new Intent(this, ConversationActivity.class);
+        intent.putExtra(ConversationActivity.EXTRA_ADDRESS, item.address);
+        startActivity(intent);
     }
 
     private void showMessageById(long id) {

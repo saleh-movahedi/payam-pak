@@ -108,4 +108,12 @@
     <string name="sending">پیام در حال ارسال است</string>
     <string name="send_failed">ارسال پیام ممکن نشد.</string>
     <string name="send_permission_needed">برای ارسال پیامک، اجازه ارسال لازم است.</string>
+
+    <string name="conversation_title">تاریخچه پیام‌ها</string>
+    <string name="conversation_empty_title">پیامی نیست</string>
+    <string name="conversation_empty_body">هنوز پیامی با این مخاطب رد و بدل نشده است.</string>
+    <string name="history_title">تاریخچه پیام‌ها</string>
+    <string name="search_contact">جست‌وجوی مخاطب</string>
+    <string name="contacts_not_found">مخاطبی پیدا نشد</string>
+    <string name="contact_permission_needed">برای جست‌وجوی مخاطب، اجازه دسترسی به مخاطبین لازم است.</string>
 </resources>

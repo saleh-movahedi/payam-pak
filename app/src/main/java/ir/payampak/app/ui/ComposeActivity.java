@@ -4,12 +4,22 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.telephony.SmsManager;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -33,18 +43,36 @@ import java.util.concurrent.ExecutorService;
 
 import ir.payampak.app.PayamPakApp;
 import ir.payampak.app.R;
+import ir.payampak.app.data.ContactsRepository;
+import ir.payampak.app.data.SmsMessage;
 import ir.payampak.app.data.SmsRepository;
+import ir.payampak.app.util.Formatters;
+import ir.payampak.app.util.PhoneNumbers;
 
 /**
- * Minimal composer for the default SMS role. Other apps send ACTION_SENDTO
- * intents here after this app becomes the default SMS app.
+ * Composer for the default SMS role. Other apps send ACTION_SENDTO intents
+ * here after this app becomes the default SMS app. The screen also searches
+ * phone contacts and shows the message history for the chosen recipient.
  */
 public class ComposeActivity extends AppCompatActivity {
 
+    private static final String TAG = "PayamPak";
     private static final int REQ_SEND = 2001;
+    private static final int REQ_CONTACTS = 2002;
     private static final String PREFS = "setup";
     private static final String KEY_ASKED_SEND = "asked_send";
+    private static final String KEY_ASKED_CONTACTS = "asked_contacts";
+    private static final int MAX_SUGGESTIONS = 8;
+    private static final int MAX_HISTORY_BUBBLES = 20;
 
+    public static final String EXTRA_RECIPIENT = "extra_recipient";
+    public static final String EXTRA_NAME = "extra_name";
+
+    private TextInputLayout contactSearchLayout;
+    private TextInputEditText contactSearchInput;
+    private LinearLayout contactResults;
+    private View historySection;
+    private LinearLayout historyContainer;
     private TextInputLayout recipientLayout;
     private TextInputLayout messageLayout;
     private TextInputEditText recipientInput;
@@ -52,6 +80,16 @@ public class ComposeActivity extends AppCompatActivity {
 
     private List<String> pendingRecipients;
     private String pendingMessage;
+
+    private SmsRepository repository;
+    private ContactsRepository contactsRepository;
+    private ExecutorService executor;
+    private Handler mainHandler;
+    private List<ContactsRepository.Contact> contacts;
+    private boolean contactsLoading = false;
+    private int historySeq = 0;
+
+    private final Runnable historyRunnable = () -> refreshHistory();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,11 +99,21 @@ public class ComposeActivity extends AppCompatActivity {
 
         View root = findViewById(R.id.composeRoot);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        contactSearchLayout = findViewById(R.id.contactSearchLayout);
+        contactSearchInput = findViewById(R.id.contactSearchInput);
+        contactResults = findViewById(R.id.contactResults);
+        historySection = findViewById(R.id.composeHistorySection);
+        historyContainer = findViewById(R.id.composeHistoryContainer);
         recipientLayout = findViewById(R.id.recipientLayout);
         messageLayout = findViewById(R.id.messageLayout);
         recipientInput = findViewById(R.id.recipientInput);
         messageInput = findViewById(R.id.messageInput);
         MaterialButton btnSend = findViewById(R.id.btnSend);
+
+        repository = new SmsRepository(this);
+        contactsRepository = new ContactsRepository(this);
+        executor = ((PayamPakApp) getApplication()).executor();
+        mainHandler = new Handler(Looper.getMainLooper());
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets bars = insets.getInsets(
@@ -77,8 +125,211 @@ public class ComposeActivity extends AppCompatActivity {
 
         toolbar.setNavigationOnClickListener(v -> finish());
         btnSend.setOnClickListener(v -> attemptSend());
+
+        contactSearchInput.setOnClickListener(v -> ensureContactsAccess());
+        contactSearchInput.addTextChangedListener(new SimpleWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                showContactResults(s == null ? "" : s.toString());
+            }
+        });
+        recipientInput.addTextChangedListener(new SimpleWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                scheduleHistory();
+            }
+        });
+
+        String prefilledRecipient = getIntent().getStringExtra(EXTRA_RECIPIENT);
+        if (!TextUtils.isEmpty(prefilledRecipient)) {
+            recipientInput.setText(prefilledRecipient);
+        }
         fillFromIntent(getIntent());
+
+        if (hasContactsPermission()) {
+            loadContactsIfNeeded();
+        }
+        refreshHistory();
     }
+
+    @Override
+    protected void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    // ------------------------------------------------------------ contacts
+
+    private boolean hasContactsPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void ensureContactsAccess() {
+        if (hasContactsPermission()) {
+            loadContactsIfNeeded();
+            showContactResults(textOf(contactSearchInput));
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        boolean asked = prefs.getBoolean(KEY_ASKED_CONTACTS, false);
+        boolean canAskAgain = ActivityCompat.shouldShowRequestPermissionRationale(
+                this, Manifest.permission.READ_CONTACTS);
+        if (asked && !canAskAgain) {
+            Toast.makeText(this, R.string.contact_permission_needed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefs.edit().putBoolean(KEY_ASKED_CONTACTS, true).apply();
+        ActivityCompat.requestPermissions(this, new String[]{
+                Manifest.permission.READ_CONTACTS
+        }, REQ_CONTACTS);
+    }
+
+    private void loadContactsIfNeeded() {
+        if (contacts != null || contactsLoading || !hasContactsPermission()) {
+            return;
+        }
+        contactsLoading = true;
+        executor.execute(() -> {
+            List<ContactsRepository.Contact> loaded = null;
+            try {
+                loaded = contactsRepository.loadAll();
+            } catch (Exception e) {
+                Log.w(TAG, "Cannot load contacts", e);
+            }
+            final List<ContactsRepository.Contact> result = loaded;
+            mainHandler.post(() -> {
+                contactsLoading = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                contacts = result == null ? new ArrayList<>() : result;
+                showContactResults(textOf(contactSearchInput));
+            });
+        });
+    }
+
+    private void showContactResults(String query) {
+        contactResults.removeAllViews();
+        String trimmed = query.trim();
+        if (trimmed.isEmpty() || contacts == null) {
+            contactResults.setVisibility(View.GONE);
+            return;
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        String digits = PhoneNumbers.toLatinDigits(trimmed).replaceAll("[^0-9]", "");
+        List<ContactsRepository.Contact> matches = new ArrayList<>();
+        for (ContactsRepository.Contact contact : contacts) {
+            if (matches.size() >= MAX_SUGGESTIONS) {
+                break;
+            }
+            boolean nameMatch = !contact.name.isEmpty()
+                    && contact.name.toLowerCase(Locale.ROOT).contains(lower);
+            boolean numberMatch = !digits.isEmpty() && contact.normalized.contains(digits);
+            if (nameMatch || numberMatch) {
+                matches.add(contact);
+            }
+        }
+        if (matches.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.contacts_not_found);
+            empty.setTextColor(BubbleBinder.themeColor(this,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant));
+            empty.setTextSize(14f);
+            int padding = (int) (16 * getResources().getDisplayMetrics().density);
+            empty.setPadding(padding, padding, padding, padding);
+            contactResults.addView(empty);
+            contactResults.setVisibility(View.VISIBLE);
+            return;
+        }
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (ContactsRepository.Contact contact : matches) {
+            View row = inflater.inflate(R.layout.item_contact, contactResults, false);
+            TextView avatar = row.findViewById(R.id.contactAvatar);
+            TextView name = row.findViewById(R.id.contactName);
+            TextView number = row.findViewById(R.id.contactNumber);
+            String displayName = contact.displayName();
+            name.setText(displayName);
+            number.setText(Formatters.phone(contact.number));
+            avatar.setText(Formatters.initial(displayName));
+            avatar.setBackgroundTintList(ColorStateList.valueOf(
+                    SmsAdapter.avatarColor(contact.normalized)));
+            row.setOnClickListener(v -> selectContact(contact));
+            contactResults.addView(row);
+        }
+        contactResults.setVisibility(View.VISIBLE);
+    }
+
+    private void selectContact(ContactsRepository.Contact contact) {
+        contactSearchInput.setText("");
+        contactResults.setVisibility(View.GONE);
+        contactResults.removeAllViews();
+        recipientInput.setText(contact.number);
+        recipientInput.setSelection(recipientInput.getText() == null
+                ? 0 : recipientInput.getText().length());
+        refreshHistory();
+    }
+
+    // ------------------------------------------------------------- history
+
+    private void scheduleHistory() {
+        mainHandler.removeCallbacks(historyRunnable);
+        mainHandler.postDelayed(historyRunnable, 250L);
+    }
+
+    private void refreshHistory() {
+        String recipient = textOf(recipientInput).trim();
+        List<String> parts = parseRecipients(recipient);
+        if (parts.size() != 1 || !PhoneNumbers.looksLikePhone(parts.get(0))) {
+            clearHistory();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
+                != PackageManager.PERMISSION_GRANTED) {
+            clearHistory();
+            return;
+        }
+        final String number = parts.get(0);
+        final int seq = ++historySeq;
+        executor.execute(() -> {
+            List<SmsMessage> loaded = null;
+            try {
+                loaded = repository.loadConversation(number);
+            } catch (Exception e) {
+                Log.w(TAG, "Cannot load history", e);
+            }
+            final List<SmsMessage> result = loaded;
+            mainHandler.post(() -> {
+                if (seq != historySeq || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showHistory(result);
+            });
+        });
+    }
+
+    private void clearHistory() {
+        historySeq++;
+        historyContainer.removeAllViews();
+        historySection.setVisibility(View.GONE);
+    }
+
+    private void showHistory(List<SmsMessage> messages) {
+        historyContainer.removeAllViews();
+        if (messages == null || messages.isEmpty()) {
+            historySection.setVisibility(View.GONE);
+            return;
+        }
+        int start = Math.max(0, messages.size() - MAX_HISTORY_BUBBLES);
+        for (int i = start; i < messages.size(); i++) {
+            View bubble = BubbleBinder.create(this, historyContainer);
+            BubbleBinder.bind(bubble, messages.get(i), this);
+            historyContainer.addView(bubble);
+        }
+        historySection.setVisibility(View.VISIBLE);
+    }
+
+    // ------------------------------------------------------------- intent
 
     private void fillFromIntent(Intent intent) {
         if (intent == null || intent.getData() == null) {
@@ -126,6 +377,8 @@ public class ComposeActivity extends AppCompatActivity {
             messageInput.setText(body);
         }
     }
+
+    // -------------------------------------------------------------- send
 
     private void attemptSend() {
         String rawRecipients = textOf(recipientInput).trim();
@@ -190,6 +443,16 @@ public class ComposeActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CONTACTS) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                loadContactsIfNeeded();
+            } else {
+                Toast.makeText(this, R.string.contact_permission_needed, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if (requestCode != REQ_SEND) {
             return;
         }
@@ -242,8 +505,6 @@ public class ComposeActivity extends AppCompatActivity {
             }
             final List<String> sentTo = new ArrayList<>(recipients);
             final String sentText = message;
-            final SmsRepository repository = new SmsRepository(this);
-            ExecutorService executor = ((PayamPakApp) getApplication()).executor();
             executor.execute(() -> {
                 for (String recipient : sentTo) {
                     try {
@@ -254,9 +515,24 @@ public class ComposeActivity extends AppCompatActivity {
                 }
             });
             Toast.makeText(this, R.string.sending, Toast.LENGTH_SHORT).show();
+            if (sentTo.size() == 1) {
+                Intent intent = new Intent(this, ConversationActivity.class);
+                intent.putExtra(ConversationActivity.EXTRA_ADDRESS, sentTo.get(0));
+                startActivity(intent);
+            }
             finish();
         } catch (Exception e) {
             Toast.makeText(this, R.string.send_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private abstract static class SimpleWatcher implements TextWatcher {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
         }
     }
 }

@@ -35,6 +35,7 @@ public final class Changelog {
     /** All versions from newest to oldest. */
     public static List<Version> versions() {
         List<Version> list = new ArrayList<>();
+        list.add(new Version(18, "1.17", R.array.changelog_1_17));
         list.add(new Version(17, "1.16", R.array.changelog_1_16));
         list.add(new Version(16, "1.15", R.array.changelog_1_15));
         list.add(new Version(15, "1.14", R.array.changelog_1_14));

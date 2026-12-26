@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import ir.payampak.app.util.PhoneNumbers;
+
 /**
  * All reads and writes to the SMS provider. Writes work only while this app
  * holds the default SMS role.
@@ -247,5 +249,58 @@ public final class SmsRepository {
         values.put(Telephony.Sms.SEEN, 1);
         values.put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT);
         resolver.insert(SMS_URI, values);
+    }
+
+    /**
+     * Loads every message (incoming and outgoing) exchanged with this number,
+     * oldest first. All stored spellings of the number are matched.
+     */
+    public List<SmsMessage> loadConversation(String address) {
+        List<SmsMessage> messages = new ArrayList<>();
+        String[] variants = PhoneNumbers.variants(address);
+        if (variants.length == 0) {
+            return messages;
+        }
+        StringBuilder placeholders = new StringBuilder();
+        for (int i = 0; i < variants.length; i++) {
+            if (i > 0) {
+                placeholders.append(',');
+            }
+            placeholders.append('?');
+        }
+        String selection = Telephony.Sms.ADDRESS + " IN (" + placeholders + ")";
+        String[] projection = {
+                Telephony.Sms._ID,
+                Telephony.Sms.ADDRESS,
+                Telephony.Sms.BODY,
+                Telephony.Sms.DATE,
+                Telephony.Sms.TYPE
+        };
+        Cursor cursor = resolver.query(SMS_URI, projection, selection, variants,
+                Telephony.Sms.DATE + " ASC");
+        if (cursor == null) {
+            return messages;
+        }
+        try {
+            int idColumn = cursor.getColumnIndexOrThrow(Telephony.Sms._ID);
+            int addressColumn = cursor.getColumnIndexOrThrow(Telephony.Sms.ADDRESS);
+            int bodyColumn = cursor.getColumnIndexOrThrow(Telephony.Sms.BODY);
+            int dateColumn = cursor.getColumnIndexOrThrow(Telephony.Sms.DATE);
+            int typeColumn = cursor.getColumnIndexOrThrow(Telephony.Sms.TYPE);
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(idColumn);
+                String rowAddress = cursor.isNull(addressColumn)
+                        ? "" : cursor.getString(addressColumn);
+                String body = cursor.isNull(bodyColumn) ? "" : cursor.getString(bodyColumn);
+                long date = cursor.isNull(dateColumn) ? 0L : cursor.getLong(dateColumn);
+                int type = cursor.isNull(typeColumn)
+                        ? Telephony.Sms.MESSAGE_TYPE_INBOX : cursor.getInt(typeColumn);
+                boolean incoming = type == Telephony.Sms.MESSAGE_TYPE_INBOX;
+                messages.add(new SmsMessage(id, rowAddress, body, date, incoming));
+            }
+        } finally {
+            cursor.close();
+        }
+        return messages;
     }
 }
