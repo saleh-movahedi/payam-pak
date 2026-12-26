@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changelog_1_15">
+        <item>رفع نمایش نشدن آیکون‌های منو در حالت شب</item>
+    </string-array>
+
     <string-array name="changelog_1_14">
         <item>جایگزینی اموجی‌های گزینه‌های منو با آیکون‌های خطی ساده در سبک One UI سامسونگ</item>
     </string-array>
