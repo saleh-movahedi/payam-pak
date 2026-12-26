@@ -20,7 +20,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
+import androidx.appcompat.widget.PopupMenu;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
@@ -189,21 +189,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showMainMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
+        androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor);
         android.view.MenuItem itemRecycle = menu.getMenu().add(0, 1, 0, R.string.menu_recycle_bin);
         itemRecycle.setIcon(R.drawable.ic_recycle_bin);
         android.view.MenuItem itemDeleteAll = menu.getMenu().add(0, 2, 1, R.string.menu_delete_all);
         itemDeleteAll.setIcon(R.drawable.ic_delete_all);
         android.view.MenuItem itemAbout = menu.getMenu().add(0, 3, 2, R.string.about_menu);
         itemAbout.setIcon(R.drawable.ic_about);
-        try {
-            java.lang.reflect.Field popupField = PopupMenu.class.getDeclaredField("mPopup");
-            popupField.setAccessible(true);
-            Object popup = popupField.get(menu);
-            popup.getClass().getDeclaredMethod("setForceShowIcon", boolean.class).invoke(popup, true);
-        } catch (Exception ignored) {
-            // Icons may still show depending on the theme; ignore failures.
-        }
+        menu.setForceShowIcon(true);
         menu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == 1) {
