@@ -110,8 +110,10 @@
     <string name="send_permission_needed">برای ارسال پیامک، اجازه ارسال لازم است.</string>
 
     <string name="conversation_title">تاریخچه پیام‌ها</string>
-    <string name="conversation_empty_title">پیامی نیست</string>
-    <string name="conversation_empty_body">هنوز پیامی با این مخاطب رد و بدل نشده است.</string>
+    <string name="current_message_label">پیام جاری</string>
+    <string name="history_pull_hint">برای دیدن پیام‌های قبلی به پایین بکشید</string>
+    <string name="history_end">پیام قبلی دیگری نیست</string>
+    <string name="close">بستن</string>
     <string name="history_title">تاریخچه پیام‌ها</string>
     <string name="search_contact">جست‌وجوی مخاطب</string>
     <string name="contacts_not_found">مخاطبی پیدا نشد</string>

@@ -166,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onOpen(SmsItem item) {
-                openConversation(item);
+                openMessage(item);
             }
 
             @Override
@@ -861,14 +861,14 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void openConversation(SmsItem item) {
+    private void openMessage(SmsItem item) {
         if (!hasReadPermission()) {
             refreshSetupCard();
             showSnack(getString(R.string.setup_sms_title));
             return;
         }
-        Intent intent = new Intent(this, ConversationActivity.class);
-        intent.putExtra(ConversationActivity.EXTRA_ADDRESS, item.address);
+        Intent intent = new Intent(this, MessageActivity.class);
+        intent.putExtra(MessageActivity.EXTRA_SMS_ID, item.id);
         startActivity(intent);
     }
 

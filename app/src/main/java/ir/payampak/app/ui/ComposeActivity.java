@@ -515,11 +515,6 @@ public class ComposeActivity extends AppCompatActivity {
                 }
             });
             Toast.makeText(this, R.string.sending, Toast.LENGTH_SHORT).show();
-            if (sentTo.size() == 1) {
-                Intent intent = new Intent(this, ConversationActivity.class);
-                intent.putExtra(ConversationActivity.EXTRA_ADDRESS, sentTo.get(0));
-                startActivity(intent);
-            }
             finish();
         } catch (Exception e) {
             Toast.makeText(this, R.string.send_failed, Toast.LENGTH_SHORT).show();

@@ -45,7 +45,7 @@
             android:label="@string/archive_title" />
 
         <activity
-            android:name=".ui.ConversationActivity"
+            android:name=".ui.MessageActivity"
             android:exported="false"
             android:label="@string/conversation_title" />
 
